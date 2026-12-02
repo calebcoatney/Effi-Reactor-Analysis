@@ -73,6 +73,7 @@ export default function FileSelector({ onLoaded }: Props) {
   const [browseData, setBrowseData] = useState<BrowseResponse | null>(null);
 
   // offset
+  const [negative, setNegative] = useState(false);
   const [hh, setHH] = useState(0);
   const [mm, setMM] = useState(0);
   const [ss, setSS] = useState(0);
@@ -171,7 +172,7 @@ export default function FileSelector({ onLoaded }: Props) {
         oxygen_file: oxygenFile
           ? `${discovered.path}/${oxygenFile}`
           : undefined,
-        offset_hours: hh + mm / 60 + ss / 3600,
+        offset_hours: (negative ? -1 : 1) * (hh + mm / 60 + ss / 3600),
         catalyst_type: catalystType,
         co2_mfc_col: co2MfcCol ?? undefined,
       };
@@ -297,6 +298,13 @@ export default function FileSelector({ onLoaded }: Props) {
       <div style={{ marginBottom: 16 }}>
         <label>Time Offset</label>
         <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+          <button
+            className="btn time-sign"
+            onClick={() => setNegative(!negative)}
+            title="Toggle offset direction (+ later, − earlier)"
+          >
+            {negative ? "−" : "+"}
+          </button>
           <TimeUnit value={hh} onChange={setHH} max={99} label="h" />
           <span className="time-separator">:</span>
           <TimeUnit value={mm} onChange={setMM} max={59} label="m" />
