@@ -14,10 +14,9 @@
 
   --color-text:      #0f172a;
   --color-text-secondary: #475569;
-  --color-text-muted: #94a3b8;
+  --color-text-muted: #5f6e83; /* ≥4.5:1 on white and on --color-bg */
 
   --color-border:    #e2e8f0;
-  --color-border-focus: #93c5fd;
 
   --radius-sm:  4px;
   --radius-md:  8px;
@@ -35,6 +34,12 @@
 
 /* ── Reset & Base ─────────────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
+
+/* Keyboard focus ring in the app's blue (5.2:1 on white, 4.7:1 on --color-bg). */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
 
 body {
   margin: 0;
@@ -189,13 +194,11 @@ select {
 }
 
 select:hover { border-color: #cbd5e1; }
-select:focus {
-  outline: none;
-  border-color: var(--color-border-focus);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+select:focus-visible {
+  outline-offset: 1px;
 }
 
-label {
+label, .field-label {
   display: block;
   font-size: 0.8125rem;
   font-weight: 500;
@@ -315,6 +318,13 @@ label {
 }
 
 .browser-entry {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: none;
+  color: inherit;
+  font-family: inherit;
   padding: 6px 10px;
   cursor: pointer;
   border-radius: var(--radius-sm);
@@ -328,6 +338,17 @@ label {
 
 .browser-entry--parent {
   color: var(--color-primary);
+}
+
+/* ── Pill toggle groups ───────────────────────────────────────────────────── */
+.pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.discovery-panel .pill-group {
+  gap: 3px;
 }
 
 /* ── File Role Badges ─────────────────────────────────────────────────────── */
@@ -358,6 +379,10 @@ label {
   display: flex;
   align-items: center;
   gap: 6px;
+  border: none;
+  background: none;
+  font-family: inherit;
+  text-align: left;
   cursor: pointer;
   font-size: 0.75rem;
   color: var(--color-text-secondary);
@@ -386,6 +411,13 @@ label {
 }
 
 /* ── Time Offset ──────────────────────────────────────────────────────────── */
+.time-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
 .time-unit {
   display: flex;
   align-items: center;
@@ -393,26 +425,32 @@ label {
 }
 
 .time-value {
-  width: 32px;
+  width: 40px;
+  height: 30px;
+  padding: 0;
   text-align: center;
   font-family: var(--font-mono);
   font-size: 1rem;
   font-weight: 600;
   color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+/* The −/+ buttons beside it already step; hide the browser's own spinner. */
+.time-value::-webkit-inner-spin-button,
+.time-value::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 .time-label {
   font-size: 0.6875rem;
   color: var(--color-text-muted);
   margin-left: 2px;
-}
-
-.time-sign {
-  width: 32px;
-  padding: 7px 0;
-  font-family: var(--font-mono);
-  font-weight: 600;
-  justify-content: center;
 }
 
 .time-separator {
@@ -479,6 +517,10 @@ label {
   color: var(--color-danger);
   font-size: 0.8125rem;
   margin-top: 8px;
+}
+
+.error-text:empty {
+  margin: 0;
 }
 
 /* ── Export bar ────────────────────────────────────────────────────────────── */

@@ -395,16 +395,21 @@ _frontend_dist = _pkg_static if _pkg_static.is_dir() else _dev_dist
 if _frontend_dist.is_dir():
     from fastapi.responses import FileResponse
 
+    # index.html names the hashed JS/CSS bundle, so the browser must re-check
+    # it on every load.  Cached, it keeps running the old bundle after an
+    # update while the header (from /version) already shows the new version.
+    _NO_CACHE = {"Cache-Control": "no-cache"}
+
     @app.get("/app/{rest_of_path:path}")
     def serve_spa(rest_of_path: str):
         """Serve the SPA; fall back to index.html for client-side routing."""
         file = _frontend_dist / rest_of_path
-        if file.is_file():
+        if file.is_file() and file.name != "index.html":
             return FileResponse(file)
-        return FileResponse(_frontend_dist / "index.html")
+        return FileResponse(_frontend_dist / "index.html", headers=_NO_CACHE)
 
     @app.get("/app")
     def serve_spa_root():
-        return FileResponse(_frontend_dist / "index.html")
+        return FileResponse(_frontend_dist / "index.html", headers=_NO_CACHE)
 
     app.mount("/assets", StaticFiles(directory=str(_frontend_dist / "assets")), name="assets")
